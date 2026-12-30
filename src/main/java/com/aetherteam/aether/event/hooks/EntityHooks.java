@@ -21,9 +21,13 @@ import com.aetherteam.aether.item.accessories.gloves.GlovesItem;
 import com.aetherteam.aether.item.accessories.miscellaneous.ShieldOfRepulsionItem;
 import com.aetherteam.aether.item.accessories.pendant.PendantItem;
 import com.aetherteam.aether.item.miscellaneous.bucket.SkyrootBucketItem;
+import com.aetherteam.aether.mixin.mixins.common.accessor.LivingEntityAccessor;
+import io.wispforest.accessories.Accessories;
 import io.wispforest.accessories.api.AccessoriesCapability;
 import io.wispforest.accessories.api.AccessoriesContainer;
+import io.wispforest.accessories.api.DropRule;
 import io.wispforest.accessories.api.slot.SlotEntryReference;
+import io.wispforest.accessories.api.slot.SlotReference;
 import io.wispforest.accessories.api.slot.SlotReferenceImpl;
 import io.wispforest.accessories.api.slot.SlotTypeReference;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -48,8 +52,9 @@ import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -65,7 +70,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 
 public class EntityHooks {
@@ -537,37 +541,51 @@ public class EntityHooks {
     }
 
     /**
-     * Damages certain accessory items dropped from entities if they're not guaranteed drops.
+     * Rolls each mob's equipped gloves and pendant independently, before Accessories collects the drops.
      *
-     * @param entity      The {@link LivingEntity} dropping the accessories.
-     * @param itemStacks   The {@link List} of {@link ItemStack} drops.
-     * @param recentlyHit Whether the entity was recently hit, as a {@link Boolean}.
-     * @param looting     The {@link Integer} for the looting enchantment value.
-     * @return The new {@link Collection} of {@link ItemEntity} drops.
      * @see com.aetherteam.aether.event.listeners.EntityListener#listen(IEventBus)
      */
-    public static List<ItemStack> handleEntityAccessoryDrops(LivingEntity entity, List<ItemStack> itemStacks, boolean recentlyHit, int looting) {
-        if (entity instanceof Mob mob) {
-            SlotTypeReference[] allSlots = { GlovesItem.getStaticIdentifier(), PendantItem.getStaticIdentifier() };
-            for (SlotTypeReference identifier : allSlots) {
-                if (!itemStacks.isEmpty()) {
-                    ItemStack itemStack = itemStacks.getFirst();
-                    float f = mob.getData(AetherDataAttachments.MOB_ACCESSORY).getEquipmentDropChance(identifier);
-                    boolean flag = f > 1.0F;
-                    if (!itemStack.isEmpty()) {
-                        itemStacks.removeIf((stack) -> ItemStack.isSameItemSameComponents(stack, itemStack));
-                    }
-                    if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(entity.level().holderOrThrow(Enchantments.VANISHING_CURSE)) == 0 && recentlyHit && Math.max(mob.getRandom().nextFloat() - (float) looting * 0.01F, 0.0F) < f) {
-                        if (!flag && itemStack.isDamageableItem()) {
-                            itemStack.setDamageValue(itemStack.getMaxDamage() - mob.getRandom().nextInt(1 + mob.getRandom().nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
-                        }
-                        itemStacks.add(itemStack);
-                    }
-                }
-            }
-
+    public static DropRule onMobAccessoryDrop(DropRule rule, ItemStack stack, SlotReference reference, DamageSource source) {
+        if (rule != DropRule.DEFAULT || !(reference.entity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)) {
+            return rule;
         }
-        return itemStacks;
+
+        SlotTypeReference identifier = switch (stack.getItem()) {
+            case GlovesItem gloves -> gloves.getIdentifier();
+            case PendantItem pendant -> pendant.getIdentifier();
+            default -> null;
+        };
+        // Aether equips slot 0. Accessories also passes the same reference for cosmetics and nested items.
+        if (identifier == null || reference.slot() != 0 || !identifier.slotName().equals(reference.slotName()) || reference.getStack() != stack) {
+            return rule;
+        }
+
+        float chance = mob.getData(AetherDataAttachments.MOB_ACCESSORY).getEquipmentDropChance(identifier);
+        // Guaranteed equipment keeps its durability and still follows Accessories' default death rules.
+        if (chance > 1.0F) {
+            return rule;
+        }
+
+        GameRules rules = level.getGameRules();
+        if (rules.getBoolean(GameRules.RULE_KEEPINVENTORY) || rules.getBoolean(Accessories.RULE_KEEP_ACCESSORY_INVENTORY)
+                || EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+            return rule;
+        }
+        if (chance <= 0.0F || ((LivingEntityAccessor) mob).aether$getLastHurtByPlayerTime() <= 0) {
+            return DropRule.DESTROY;
+        }
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            chance = EnchantmentHelper.processEquipmentDropChance(level, attacker, source, chance);
+        }
+        RandomSource random = mob.getRandom();
+        if (random.nextFloat() >= chance) {
+            return DropRule.DESTROY;
+        }
+        if (stack.isDamageableItem()) {
+            int maxDamage = stack.getMaxDamage();
+            stack.setDamageValue(maxDamage - random.nextInt(1 + random.nextInt(Math.max(maxDamage - 3, 1))));
+        }
+        return rule;
     }
 
     /**
