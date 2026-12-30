@@ -5,8 +5,7 @@ import com.aetherteam.aether.event.hooks.EntityHooks;
 import io.wispforest.accessories.api.AccessoriesAPI;
 import io.wispforest.accessories.api.AccessoriesCapability;
 import io.wispforest.accessories.api.Accessory;
-import io.wispforest.accessories.api.events.OnDeathCallback;
-import net.fabricmc.fabric.api.util.TriState;
+import io.wispforest.accessories.api.events.OnDropCallback;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -26,8 +25,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -40,9 +37,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 
 public class EntityListener {
@@ -63,14 +58,7 @@ public class EntityListener {
         bus.addListener(EntityListener::onEntitySplit);
         bus.addListener(EntityListener::onLoadPlayerFile);
 
-        OnDeathCallback.EVENT.register((currentState, entity, capability, damageSource, droppedStacks) -> {
-            List<ItemStack> droppedStacksCopy = new ArrayList<>(droppedStacks);
-            boolean recentlyHit = entity.hurtMarked;
-            int looting = EnchantmentHelper.getEnchantmentLevel(entity.level().registryAccess().holderOrThrow(Enchantments.LOOTING), entity);
-            droppedStacks.clear();
-            droppedStacks.addAll(EntityHooks.handleEntityAccessoryDrops(entity, droppedStacksCopy, recentlyHit, looting));
-            return TriState.DEFAULT;
-        });
+        OnDropCallback.EVENT.register(EntityHooks::onMobAccessoryDrop);
     }
 
     /**
