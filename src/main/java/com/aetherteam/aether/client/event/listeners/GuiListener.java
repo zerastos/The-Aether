@@ -76,11 +76,9 @@ public class GuiListener {
 
     /**
      * @see GuiHooks#openAccessoryMenu()
-     * @see GuiHooks#closeContainerMenu(int, int)
      */
     public static void onKeyPress(InputEvent.Key event) {
         GuiHooks.openAccessoryMenu();
-        GuiHooks.closeContainerMenu(event.getKey(), event.getAction());
     }
 
     /**
