@@ -15,7 +15,6 @@ import com.aetherteam.aether.network.packet.serverbound.OpenAccessoriesPacket;
 import com.aetherteam.aether.perk.PerkUtil;
 import com.aetherteam.nitrogen.api.users.User;
 import com.aetherteam.nitrogen.api.users.UserData;
-import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.accessories.client.gui.AccessoriesScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -274,22 +273,6 @@ public class GuiHooks {
                     PacketDistributor.sendToServer(new OpenAccessoriesPacket(ItemStack.EMPTY));
                     shouldAddButton = false; // The AccessoryButton is not added to menus opened with the key.
                 }
-            }
-        }
-    }
-
-    /**
-     * Allows various menus to be closed with the {@link AetherKeys#OPEN_ACCESSORY_INVENTORY} keybind.
-     *
-     * @param key    The {@link Integer} ID for the key.
-     * @param action The {@link Integer} for the key action.
-     * @see com.aetherteam.aether.client.event.listeners.GuiListener#onKeyPress(InputEvent.Key)
-     */
-    public static void closeContainerMenu(int key, int action) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof AbstractContainerScreen<?> abstractContainerScreen) {
-            if (!AetherConfig.CLIENT.disable_accessory_button.get() && AetherKeys.OPEN_ACCESSORY_INVENTORY.getKey().getValue() == key && (action == InputConstants.PRESS || action == InputConstants.REPEAT)) {
-                abstractContainerScreen.onClose();
             }
         }
     }
