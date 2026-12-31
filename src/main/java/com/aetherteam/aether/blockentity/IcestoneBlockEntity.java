@@ -35,6 +35,7 @@ public class IcestoneBlockEntity extends BlockEntity implements FreezingBlock {
                 Map.Entry<BlockPos, Integer> entry = it.next();
                 int nextDelay = entry.setValue(entry.getValue() - 1);
                 if (nextDelay == 0) {
+                    FreezingBlock.cacheRecipes(level);
                     blockEntity.freezeBlocks(level, blockEntity.getBlockPos(), blockEntity.getBlockState(), FreezingBlock.SQRT_8);
                     it.remove();
                 }
@@ -79,9 +80,11 @@ public class IcestoneBlockEntity extends BlockEntity implements FreezingBlock {
         @Override
         public boolean handleGameEvent(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context, Vec3 pos) {
             if (event.is(AetherGameEvents.ICESTONE_FREEZABLE_UPDATE) || event.is(GameEvent.BLOCK_PLACE) || event.is(GameEvent.FLUID_PLACE) || event.is(GameEvent.ENTITY_PLACE)) {
+                FreezingBlock.cacheRecipes(level);
                 IcestoneBlockEntity.this.freezeBlocks(level, IcestoneBlockEntity.this.getBlockPos(), IcestoneBlockEntity.this.getBlockState(), FreezingBlock.SQRT_8);
                 return true;
             } else if (event == GameEvent.BLOCK_DESTROY) {
+                FreezingBlock.cacheRecipes(level);
                 BlockState state = context.affectedState();
                 if (state != null && FreezingBlock.cachedResults.contains(state.getBlock())) {
                     BlockPos blockPos = BlockPos.containing(pos);

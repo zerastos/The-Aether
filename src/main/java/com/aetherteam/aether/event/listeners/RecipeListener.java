@@ -23,8 +23,9 @@ public class RecipeListener {
      * @see Aether#eventSetup(IEventBus) 
      */
     public static void listen(IEventBus bus) {
-        bus.addListener(RecipeListener::checkBanned);
-        bus.addListener(RecipeListener::onNeighborNotified);
+        // Skip global placement bans, conversions and the optional bed explosion check.
+        //bus.addListener(RecipeListener::checkBanned);
+        //bus.addListener(RecipeListener::onNeighborNotified);
         bus.addListener(RecipeListener::onBlockFreeze);
         bus.addListener(EventPriority.LOWEST, RecipeListener::onConvert);
         bus.addListener(EventPriority.LOWEST, RecipeListener::onBanned);
