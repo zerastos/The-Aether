@@ -27,11 +27,15 @@ public class MoaRenderer extends MobRenderer<Moa, MoaModel> {
 
     public MoaRenderer(EntityRendererProvider.Context context) {
         super(context, new MoaModel(context.bakeLayer(AetherModelLayers.MOA)), 0.7F);
-        this.addLayer(new MoaEmissiveLayer(this));
-        this.addLayer(new MoaHatLayer(this, new MoaModel(context.bakeLayer(AetherModelLayers.MOA_HAT))));
-        this.addLayer(new MoaHatEmissiveLayer(this, new MoaModel(context.bakeLayer(AetherModelLayers.MOA_HAT))));
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            this.addLayer(new MoaEmissiveLayer(this));
+            this.addLayer(new MoaHatLayer(this, new MoaModel(context.bakeLayer(AetherModelLayers.MOA_HAT))));
+            this.addLayer(new MoaHatEmissiveLayer(this, new MoaModel(context.bakeLayer(AetherModelLayers.MOA_HAT))));
+        }
         this.addLayer(new MoaSaddleLayer(this, new MoaModel(context.bakeLayer(AetherModelLayers.MOA_SADDLE))));
-        this.addLayer(new MoaSaddleEmissiveLayer(this, new MoaModel(context.bakeLayer(AetherModelLayers.MOA_SADDLE))));
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            this.addLayer(new MoaSaddleEmissiveLayer(this, new MoaModel(context.bakeLayer(AetherModelLayers.MOA_SADDLE))));
+        }
     }
 
     /**
@@ -74,9 +78,11 @@ public class MoaRenderer extends MobRenderer<Moa, MoaModel> {
     }
 
     public static ResourceLocation getTexture(Moa moa) {
-        ResourceLocation moaSkin = getMoaSkinLocation(moa);
-        if (moaSkin != null) {
-            return moaSkin;
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            ResourceLocation moaSkin = getMoaSkinLocation(moa);
+            if (moaSkin != null) {
+                return moaSkin;
+            }
         }
         if (moa.hasCustomName() && moa.getName().getString().equals("Mos")) {
             return MOS_TEXTURE;

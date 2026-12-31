@@ -1,5 +1,6 @@
 package com.aetherteam.aether.client.renderer.entity.layers;
 
+import com.aetherteam.aether.Aether;
 import com.aetherteam.aether.api.registers.MoaType;
 import com.aetherteam.aether.client.gui.screen.perks.MoaSkinsScreen;
 import com.aetherteam.aether.client.renderer.entity.model.MoaModel;
@@ -47,9 +48,11 @@ public class MoaSaddleLayer extends RenderLayer<Moa, MoaModel> {
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Moa moa, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         if (moa.isSaddled() && !moa.isInvisible()) {
             ResourceLocation texture = moa.getMoaType() != null ? moa.getMoaType().saddleTexture() : DEFAULT_LOCATION;
-            ResourceLocation moaSkin = this.getMoaSkinLocation(moa);
-            if (moaSkin != null) {
-                texture = moaSkin;
+            if (Aether.SUPPORTER_PERKS_ENABLED) {
+                ResourceLocation moaSkin = this.getMoaSkinLocation(moa);
+                if (moaSkin != null) {
+                    texture = moaSkin;
+                }
             }
             this.getParentModel().copyPropertiesTo(this.saddle);
             this.saddle.prepareMobModel(moa, limbSwing, limbSwingAmount, partialTicks);

@@ -97,7 +97,7 @@ public class ServerPerkData<T> {
      * @param player The {@link Player} to send the packet to.
      */
     public void syncFromServer(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (Aether.SUPPORTER_PERKS_ENABLED && player instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, this.getSyncPacket(this.getServerPerkData(serverPlayer.getServer()))); // Send to client.
         }
     }
@@ -111,6 +111,9 @@ public class ServerPerkData<T> {
      * @param perk   The perk data type.
      */
     public void applyPerkWithVerification(MinecraftServer server, UUID uuid, T perk) {
+        if (!Aether.SUPPORTER_PERKS_ENABLED) {
+            return;
+        }
         Map<UUID, User> storedUsers = UserData.Server.getStoredUsers();
         if (storedUsers.containsKey(uuid)) { // Checks if User exists.
             User user = storedUsers.get(uuid);
@@ -132,6 +135,9 @@ public class ServerPerkData<T> {
      * @param uuid   The {@link UUID} of the player.
      */
     public void removePerk(MinecraftServer server, UUID uuid) {
+        if (!Aether.SUPPORTER_PERKS_ENABLED) {
+            return;
+        }
         PacketDistributor.sendToAllPlayers(this.getRemovePacket(uuid)); // Send to clients.
         this.removeSavedData(server, uuid); // Save to world.
     }
@@ -144,6 +150,9 @@ public class ServerPerkData<T> {
      * @return A {@link Map} of player {@link UUID}s and perk {@link Object} data types.
      */
     public Map<UUID, T> getServerPerkData(MinecraftServer server) {
+        if (!Aether.SUPPORTER_PERKS_ENABLED) {
+            return Map.of();
+        }
         Map<UUID, User> storedUsers = UserData.Server.getStoredUsers(); // The Users tracked and stored to the server world.
         Map<UUID, T> verifiedPerkData = new HashMap<>(); // An empty map of UUIDs and perk objects.
         for (Map.Entry<UUID, T> serverPerkDataEntry : this.getSavedMap(server).entrySet()) { // Iterates through perk data that is stored by the server world.

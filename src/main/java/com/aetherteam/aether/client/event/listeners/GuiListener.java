@@ -1,5 +1,6 @@
 package com.aetherteam.aether.client.event.listeners;
 
+import com.aetherteam.aether.Aether;
 import com.aetherteam.aether.client.AetherClient;
 import com.aetherteam.aether.client.event.hooks.GuiHooks;
 import com.aetherteam.aether.client.gui.component.inventory.AccessoryButton;
@@ -25,7 +26,9 @@ public class GuiListener {
     public static void listen(IEventBus bus) {
         bus.addListener(GuiListener::onGuiInitialize);
         bus.addListener(GuiListener::onGuiDraw);
-        bus.addListener(GuiListener::onClientTick);
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            bus.addListener(GuiListener::onClientTick);
+        }
         bus.addListener(GuiListener::onKeyPress);
         bus.addListener(GuiListener::onRenderBossBar);
     }
@@ -46,9 +49,9 @@ public class GuiListener {
             }
         }
 
-        GridLayout layout = GuiHooks.setupPerksButtons(screen);
-        if (layout != null) {
-            if (!GuiHooks.isAccessoryButtonEnabled()) {
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            GridLayout layout = GuiHooks.setupPerksButtons(screen);
+            if (layout != null && !GuiHooks.isAccessoryButtonEnabled()) {
                 layout.visitWidgets(event::addListener);
             }
         }

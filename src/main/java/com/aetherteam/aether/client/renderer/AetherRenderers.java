@@ -229,11 +229,15 @@ public class AetherRenderers {
         for (PlayerSkin.Model type : event.getSkins()) {
             PlayerRenderer playerRenderer = event.getSkin(type);
             if (playerRenderer != null) {
-                playerRenderer.addLayer(new DeveloperGlowLayer<>(playerRenderer));
+                if (Aether.SUPPORTER_PERKS_ENABLED) {
+                    playerRenderer.addLayer(new DeveloperGlowLayer<>(playerRenderer));
+                }
                 playerRenderer.addLayer(new DartLayer<>(renderDispatcher, playerRenderer, (entity) -> new GoldenDart(AetherEntityTypes.GOLDEN_DART.get(), entity.level()), AetherPlayerAttachment::getGoldenDartCount, 1.0F));
                 playerRenderer.addLayer(new DartLayer<>(renderDispatcher, playerRenderer, (entity) -> new PoisonDart(AetherEntityTypes.POISON_DART.get(), entity.level()), AetherPlayerAttachment::getPoisonDartCount, 2.0F));
                 playerRenderer.addLayer(new DartLayer<>(renderDispatcher, playerRenderer, (entity) -> new EnchantedDart(AetherEntityTypes.ENCHANTED_DART.get(), entity.level()), AetherPlayerAttachment::getEnchantedDartCount, 3.0F));
-                playerRenderer.addLayer(new PlayerHaloLayer<>(playerRenderer, Minecraft.getInstance().getEntityModels()));
+                if (Aether.SUPPORTER_PERKS_ENABLED) {
+                    playerRenderer.addLayer(new PlayerHaloLayer<>(playerRenderer, Minecraft.getInstance().getEntityModels()));
+                }
                 playerRenderer.addLayer(new PlayerWingsLayer<>(playerRenderer, Minecraft.getInstance().getEntityModels()));
             }
         }

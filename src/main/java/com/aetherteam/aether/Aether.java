@@ -123,6 +123,7 @@ import java.util.function.UnaryOperator;
 @Mod(Aether.MODID)
 public class Aether {
     public static final String MODID = "aether";
+    public static final boolean SUPPORTER_PERKS_ENABLED = false;
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final Path DIRECTORY = FMLPaths.CONFIGDIR.get().resolve(Aether.MODID);
 

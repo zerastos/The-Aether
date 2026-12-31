@@ -1,5 +1,6 @@
 package com.aetherteam.aether.perk.data;
 
+import com.aetherteam.aether.Aether;
 import com.aetherteam.nitrogen.api.users.UserData;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.client.Minecraft;
@@ -17,7 +18,9 @@ public abstract class ClientPerkData<T> {
      * @param perk The perk data type.
      */
     public void applyPerk(UUID uuid, T perk) {
-        this.getMap().put(uuid, perk);
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            this.getMap().put(uuid, perk);
+        }
     }
 
     /**
@@ -26,7 +29,9 @@ public abstract class ClientPerkData<T> {
      * @param uuid The player's {@link UUID}.
      */
     public void removePerk(UUID uuid) {
-        this.getMap().remove(uuid);
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            this.getMap().remove(uuid);
+        }
     }
 
     /**
@@ -43,7 +48,7 @@ public abstract class ClientPerkData<T> {
      * @return The result of the check, as a {@link Boolean}.
      */
     public boolean canSync(Player player) {
-        return UserData.Client.getClientUser() != null && player.level().isClientSide() && Minecraft.getInstance().player != null && player.getUUID().equals(Minecraft.getInstance().player.getUUID());
+        return Aether.SUPPORTER_PERKS_ENABLED && UserData.Client.getClientUser() != null && player.level().isClientSide() && Minecraft.getInstance().player != null && player.getUUID().equals(Minecraft.getInstance().player.getUUID());
     }
 
     public abstract void syncFromClient(Player player);

@@ -23,8 +23,11 @@ public class PerkListener {
      */
     public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         Player player = event.getEntity();
-        PerkHooks.refreshPerks(player);
-        MoaSkins.registerMoaSkins(player.level());
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            PerkHooks.refreshPerks(player);
+            MoaSkins.registerMoaSkins(player.level());
+        }
+        // Unmodified clients expect a nonempty skin list when opening the Moa skins screen.
         if (player instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, new RegisterMoaSkinsPacket());
         }

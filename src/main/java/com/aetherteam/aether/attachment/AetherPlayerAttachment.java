@@ -189,11 +189,13 @@ public class AetherPlayerAttachment implements INBTSynchable {
     public void onLogin(Player player) {
         this.handleGivePortal(player);
         this.remountAerbunny(player);
-        this.handlePatreonMessage(player);
         this.shouldSyncAfterJoin = true;
-        ServerPerkData.MOA_SKIN_INSTANCE.syncFromServer(player);
-        ServerPerkData.HALO_INSTANCE.syncFromServer(player);
-        ServerPerkData.DEVELOPER_GLOW_INSTANCE.syncFromServer(player);
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            this.handlePatreonMessage(player);
+            ServerPerkData.MOA_SKIN_INSTANCE.syncFromServer(player);
+            ServerPerkData.HALO_INSTANCE.syncFromServer(player);
+            ServerPerkData.DEVELOPER_GLOW_INSTANCE.syncFromServer(player);
+        }
     }
 
     /**
@@ -201,7 +203,9 @@ public class AetherPlayerAttachment implements INBTSynchable {
      */
     public void onJoinLevel(Player player) {
         if (player.level().isClientSide() && player.isLocalPlayer()) {
-            CustomizationsOptions.INSTANCE.load();
+            if (Aether.SUPPORTER_PERKS_ENABLED) {
+                CustomizationsOptions.INSTANCE.load();
+            }
             this.setSynched(player.getId(), Direction.SERVER, "setShouldSyncBetweenClients", true);
         }
     }
@@ -237,9 +241,11 @@ public class AetherPlayerAttachment implements INBTSynchable {
         this.checkToRemoveCloudMinions();
         this.handleSavedHealth(player);
         this.handleLifeShardModifier(player);
-        ClientMoaSkinPerkData.INSTANCE.syncFromClient(player);
-        ClientHaloPerkData.INSTANCE.syncFromClient(player);
-        ClientDeveloperGlowPerkData.INSTANCE.syncFromClient(player);
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            ClientMoaSkinPerkData.INSTANCE.syncFromClient(player);
+            ClientHaloPerkData.INSTANCE.syncFromClient(player);
+            ClientDeveloperGlowPerkData.INSTANCE.syncFromClient(player);
+        }
     }
 
     private void syncAfterJoin(Player player) {

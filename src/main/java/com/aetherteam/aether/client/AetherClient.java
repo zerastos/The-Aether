@@ -50,7 +50,9 @@ public class AetherClient {
     }
 
     public static void clientSetup(FMLClientSetupEvent event) {
-        Reflection.initialize(CustomizationsOptions.class);
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            Reflection.initialize(CustomizationsOptions.class);
+        }
         AetherRenderers.registerAccessoryRenderers();
         event.enqueueWork(() -> {
             AetherAtlases.registerTreasureChestAtlases();

@@ -19,6 +19,8 @@ public record RegisterMoaSkinsPacket() implements CustomPacketPayload {
     }
 
     public static void execute(RegisterMoaSkinsPacket payload, IPayloadContext context) {
-        MoaSkins.registerClient();
+        if (Aether.SUPPORTER_PERKS_ENABLED) {
+            MoaSkins.registerClient();
+        }
     }
 }

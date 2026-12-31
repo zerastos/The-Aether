@@ -1,5 +1,6 @@
 package com.aetherteam.aether.entity.passive;
 
+import com.aetherteam.aether.Aether;
 import com.aetherteam.aether.AetherTags;
 import com.aetherteam.aether.api.registers.MoaType;
 import com.aetherteam.aether.attachment.AetherDataAttachments;
@@ -294,7 +295,7 @@ public class Moa extends MountableAnimal implements WingedBird {
             if (this.getLastRider() == null || this.getLastRider() != player.getUUID()) {
                 this.setLastRider(player.getUUID());
             }
-            if (!player.level().isClientSide()) {
+            if (Aether.SUPPORTER_PERKS_ENABLED && !player.level().isClientSide()) {
                 player.getData(AetherDataAttachments.AETHER_PLAYER).setSynched(player.getId(), INBTSynchable.Direction.CLIENT, "setLastRiddenMoa", this.getMoaUUID()); // Tracks the player as having last ridden this Moa.
                 Map<UUID, MoaData> userSkinsData = ServerPerkData.MOA_SKIN_INSTANCE.getServerPerkData(player.getServer());
                 if (userSkinsData.containsKey(this.getLastRider())) { // Tracks a Moa Skin as being tied to this Moa and this passenger.
