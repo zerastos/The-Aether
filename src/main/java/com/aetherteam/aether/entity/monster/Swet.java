@@ -150,7 +150,7 @@ public class Swet extends Slime implements MountableMob {
                 for (BlockPos blockEntityPos : chunkAccess.getBlockEntitiesPos()) {
                     if (blockEntityPos.distSqr(pos) <= radiusSquared) {
                         BlockEntity blockEntity = level.getBlockEntity(blockEntityPos);
-                        if (blockEntity instanceof BannerBlockEntity bannerBlockEntity && blockEntity.getBlockState().is(Blocks.BLACK_BANNER)) {
+                        if (blockEntity instanceof BannerBlockEntity bannerBlockEntity && (blockEntity.getBlockState().is(Blocks.BLACK_BANNER) || blockEntity.getBlockState().is(Blocks.BLACK_WALL_BANNER))) {
                             if (ItemStack.matches(bannerBlockEntity.getItem(), AetherItems.createSwetBannerItemStack(level.holderLookup(Registries.BANNER_PATTERN)))) {
                                 return true;
                             }
