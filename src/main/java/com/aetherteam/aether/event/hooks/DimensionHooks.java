@@ -329,8 +329,9 @@ public class DimensionHooks {
             serverLevelAccessor.aether$getServerLevelData().setThunderTime(0);
             serverLevelAccessor.aether$getServerLevelData().setThundering(false);
 
-            long time = newTime + (24000L * AetherTimeAttachment.getTicksPerDayMultiplier());
-            return time - time % (long) AetherTimeAttachment.getTicksPerDay();
+            // NeoForge already supplies the next vanilla dawn, which may also be an Aether dawn.
+            long ticksPerDay = AetherTimeAttachment.getTicksPerDay();
+            return Math.ceilDiv(newTime, ticksPerDay) * ticksPerDay;
         }
         return null;
     }
