@@ -46,7 +46,9 @@ public class SurfaceRuleProcessor extends StructureProcessor {
             if (worldGenLevel instanceof WorldGenRegion region && BlockLogicUtil.isOutOfBounds(modifiedBlockInfo.pos(), region.getCenter())) {
                 return modifiedBlockInfo;
             }
-            if (worldGenLevel.getChunkSource() instanceof ServerChunkCache serverChunkCache) {
+            if (modifiedBlockInfo.state().is(AetherTags.Blocks.AETHER_DIRT)
+                    && !modifiedBlockInfo.state().is(AetherBlocks.AETHER_DIRT.get())
+                    && worldGenLevel.getChunkSource() instanceof ServerChunkCache serverChunkCache) {
                 if (serverChunkCache.getGenerator() instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator) {
                     NoiseGeneratorSettings settingsHolder = noiseBasedChunkGenerator.generatorSettings().value();
                     SurfaceRules.RuleSource surfaceRule = settingsHolder.surfaceRule();
@@ -55,10 +57,8 @@ public class SurfaceRuleProcessor extends StructureProcessor {
                     if (noisechunk != null) {
                         CarvingContext carvingcontext = new CarvingContext(noiseBasedChunkGenerator, worldGenLevel.registryAccess(), chunkAccess.getHeightAccessorForGeneration(), noisechunk, serverChunkCache.randomState(), surfaceRule);
                         Optional<BlockState> state = carvingcontext.topMaterial(worldGenLevel.getBiomeManager()::getNoiseBiomeAtPosition, chunkAccess, modifiedBlockInfo.pos(), false);
-                        if (state.isPresent()) {
-                            if (modifiedBlockInfo.state().is(AetherTags.Blocks.AETHER_DIRT) && !modifiedBlockInfo.state().is(AetherBlocks.AETHER_DIRT.get()) && state.get().is(AetherTags.Blocks.AETHER_DIRT)) {
-                                return new StructureTemplate.StructureBlockInfo(modifiedBlockInfo.pos(), state.get(), null);
-                            }
+                        if (state.isPresent() && state.get().is(AetherTags.Blocks.AETHER_DIRT)) {
+                            return new StructureTemplate.StructureBlockInfo(modifiedBlockInfo.pos(), state.get(), null);
                         }
                     }
                 }

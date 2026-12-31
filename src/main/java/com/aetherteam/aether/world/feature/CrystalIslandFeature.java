@@ -73,7 +73,9 @@ public class CrystalIslandFeature extends Feature<NoneFeatureConfiguration> {
         // If the processor is running outside the center chunk, return immediately.
         if (!(level instanceof WorldGenRegion region) || !BlockLogicUtil.isOutOfBounds(pos, region.getCenter())) {
             BlockState newState = testState;
-            if (level.getChunkSource() instanceof ServerChunkCache serverChunkCache) {
+            if (testState.is(AetherTags.Blocks.AETHER_DIRT)
+                    && !testState.is(AetherBlocks.AETHER_DIRT.get())
+                    && level.getChunkSource() instanceof ServerChunkCache serverChunkCache) {
                 if (serverChunkCache.getGenerator() instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator) {
                     NoiseGeneratorSettings settingsHolder = noiseBasedChunkGenerator.generatorSettings().value();
                     SurfaceRules.RuleSource surfaceRule = settingsHolder.surfaceRule();
@@ -82,10 +84,8 @@ public class CrystalIslandFeature extends Feature<NoneFeatureConfiguration> {
                     if (noisechunk != null) {
                         CarvingContext carvingcontext = new CarvingContext(noiseBasedChunkGenerator, level.registryAccess(), chunkAccess.getHeightAccessorForGeneration(), noisechunk, serverChunkCache.randomState(), surfaceRule);
                         Optional<BlockState> state = carvingcontext.topMaterial(level.getBiomeManager()::getNoiseBiomeAtPosition, chunkAccess, pos, false);
-                        if (state.isPresent()) {
-                            if (testState.is(AetherTags.Blocks.AETHER_DIRT) && !testState.is(AetherBlocks.AETHER_DIRT.get()) && state.get().is(AetherTags.Blocks.AETHER_DIRT)) {
-                                newState = state.get();
-                            }
+                        if (state.isPresent() && state.get().is(AetherTags.Blocks.AETHER_DIRT)) {
+                            newState = state.get();
                         }
                     }
                 }

@@ -302,7 +302,9 @@ public class GlowstoneRuinedPortalPiece extends TemplateStructurePiece {
     public static BlockState getSurfaceBlockForPlacement(LevelAccessor level, BlockPos pos, BlockState originalState) {
         if (level instanceof WorldGenLevel worldGenLevel) {
             if (!(worldGenLevel instanceof WorldGenRegion region) || !BlockLogicUtil.isOutOfBounds(pos, region.getCenter())) {
-                if (worldGenLevel.getBiome(pos).is(AetherTags.Biomes.HAS_RUINED_PORTAL_AETHER)) {
+                if (originalState.is(AetherTags.Blocks.AETHER_DIRT)
+                        && !originalState.is(AetherBlocks.AETHER_DIRT.get())
+                        && worldGenLevel.getBiome(pos).is(AetherTags.Biomes.HAS_RUINED_PORTAL_AETHER)) {
                     if (worldGenLevel.getChunkSource() instanceof ServerChunkCache serverChunkCache) {
                         if (serverChunkCache.getGenerator() instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator) {
                             NoiseGeneratorSettings settingsHolder = noiseBasedChunkGenerator.generatorSettings().value();
@@ -312,10 +314,8 @@ public class GlowstoneRuinedPortalPiece extends TemplateStructurePiece {
                             if (noisechunk != null) {
                                 CarvingContext carvingcontext = new CarvingContext(noiseBasedChunkGenerator, worldGenLevel.registryAccess(), chunkAccess.getHeightAccessorForGeneration(), noisechunk, serverChunkCache.randomState(), surfaceRule);
                                 Optional<BlockState> state = carvingcontext.topMaterial(worldGenLevel.getBiomeManager()::getBiome, chunkAccess, pos, false);
-                                if (state.isPresent()) {
-                                    if (originalState.is(AetherTags.Blocks.AETHER_DIRT) && !originalState.is(AetherBlocks.AETHER_DIRT.get()) && state.get().is(AetherTags.Blocks.AETHER_DIRT)) {
-                                        return state.get();
-                                    }
+                                if (state.isPresent() && state.get().is(AetherTags.Blocks.AETHER_DIRT)) {
+                                    return state.get();
                                 }
                             }
                         }
