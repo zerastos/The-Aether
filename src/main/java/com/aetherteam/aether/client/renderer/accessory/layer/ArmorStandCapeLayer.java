@@ -1,14 +1,12 @@
 package com.aetherteam.aether.client.renderer.accessory.layer;
 
-import com.aetherteam.aether.client.AetherClient;
 import com.aetherteam.aether.client.renderer.AetherModelLayers;
 import com.aetherteam.aether.client.renderer.accessory.model.CapeModel;
 import com.aetherteam.aether.item.accessories.cape.CapeItem;
+import com.aetherteam.aether.mixin.AetherMixinHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import io.wispforest.accessories.api.AccessoriesCapability;
-import io.wispforest.accessories.api.AccessoriesContainer;
 import io.wispforest.accessories.api.slot.SlotTypeReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmorStandModel;
@@ -22,9 +20,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-
-import java.util.Map;
-import java.util.function.Predicate;
 
 /**
  * [CODE COPY] - {@link net.minecraft.client.renderer.entity.layers.CapeLayer}.<br><br>
@@ -40,37 +35,26 @@ public class ArmorStandCapeLayer extends RenderLayer<ArmorStand, ArmorStandModel
 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorStand livingEntity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        SlotTypeReference identifier = CapeItem.getStaticIdentifier();
-        AccessoriesCapability accessories = AccessoriesCapability.get(livingEntity);
-        if (accessories != null) {
-            AccessoriesContainer accessoriesContainer = accessories.getContainer(identifier);
-            if (accessoriesContainer != null) {
-                ItemStack itemStack = accessoriesContainer.getAccessories().getItem(0);
-                if (!itemStack.isEmpty()) {
-                    if (itemStack.getItem() instanceof CapeItem capeItem) {
-                        ResourceLocation texture = capeItem.getCapeTexture();
-                        for (Map.Entry<Predicate<ItemStack>, ResourceLocation> entry : AetherClient.CAPE_SECRETS.entrySet()) {
-                            if (entry.getKey().test(itemStack)) {
-                                texture = entry.getValue();
-                                break;
-                            }
-                        }
-                        if (!livingEntity.isInvisible() && texture != null) {
-                            ItemStack itemstack = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
-                            if (!itemstack.is(Items.ELYTRA)) {
-                                poseStack.pushPose();
-                                poseStack.translate(0.0F, 0.0F, 0.0925F);
-                                poseStack.mulPose(Axis.XP.rotationDegrees(3.0F));
-                                poseStack.mulPose(Axis.ZP.rotationDegrees(0.0F));
-                                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-                                VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entitySolid(texture));
-                                this.cape.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
-                                poseStack.popPose();
-                            }
-                        }
-                    }
-                }
-            }
+        if (livingEntity.isInvisible() || livingEntity.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
+            return;
         }
+
+        SlotTypeReference identifier = CapeItem.getStaticIdentifier();
+        if (identifier == null) {
+            return;
+        }
+        ItemStack stack = AetherMixinHooks.getItemByIdentifier(livingEntity, identifier);
+        ResourceLocation texture = AetherMixinHooks.getCapeTexture(stack);
+        if (texture == null) {
+            return;
+        }
+
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.0F, 0.0925F);
+        poseStack.mulPose(Axis.XP.rotationDegrees(3.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entitySolid(texture));
+        this.cape.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        poseStack.popPose();
     }
 }

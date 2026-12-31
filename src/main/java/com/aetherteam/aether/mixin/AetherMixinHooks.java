@@ -5,12 +5,10 @@ import com.aetherteam.aether.item.accessories.cape.CapeItem;
 import com.aetherteam.aether.item.accessories.gloves.GlovesItem;
 import com.aetherteam.aether.item.accessories.pendant.PendantItem;
 import com.aetherteam.aether.mixin.mixins.common.accessor.MinecraftServerAccessor;
-import com.mojang.datafixers.util.Pair;
 import io.wispforest.accessories.Accessories;
 import io.wispforest.accessories.api.AccessoriesCapability;
 import io.wispforest.accessories.api.AccessoriesContainer;
 import io.wispforest.accessories.api.slot.SlotTypeReference;
-import io.wispforest.accessories.impl.ExpandedSimpleContainer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -23,38 +21,27 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.function.Predicate;
-import java.util.stream.StreamSupport;
 
 public class AetherMixinHooks {
     /**
-     * Checks whether a cape accessory is visible.
-     *
-     * @param livingEntity The {@link LivingEntity} wearing the cape.
-     * @return Whether the cape is visible, as a {@link Boolean}.
-     * @see com.aetherteam.aether.mixin.mixins.client.PlayerSkinMixin
+     * Returns the visible cape in slot zero, preferring the cosmetic item when enabled.
      */
     public static ItemStack isCapeVisible(LivingEntity livingEntity) {
         AccessoriesCapability accessories = AccessoriesCapability.get(livingEntity);
-        if (accessories != null) {
-            AccessoriesContainer accessoriesContainer = accessories.getContainer(CapeItem.getStaticIdentifier());
-
-            if (accessoriesContainer != null) {
-                ExpandedSimpleContainer simpleAccessoriesContainer = accessoriesContainer.getAccessories();
-                ExpandedSimpleContainer simpleCosmeticsContainer = accessoriesContainer.getCosmeticAccessories();
-
-                Pair<Integer, ItemStack> stack = StreamSupport.stream(simpleAccessoriesContainer.spliterator(), true).findFirst().orElse(null);
-                Pair<Integer, ItemStack> cosmeticStack = StreamSupport.stream(simpleCosmeticsContainer.spliterator(), true).findFirst().orElse(null);
-                if (cosmeticStack != null && !cosmeticStack.getSecond().isEmpty() && Accessories.config().clientOptions.showCosmeticAccessories()) {
-                    stack = cosmeticStack;
-                }
-                if (stack != null) {
-                    if (accessoriesContainer.shouldRender(stack.getFirst())) {
-                        return stack.getSecond();
-                    }
-                }
-            }
+        if (accessories == null) {
+            return ItemStack.EMPTY;
         }
-        return ItemStack.EMPTY;
+        SlotTypeReference identifier = CapeItem.getStaticIdentifier();
+        AccessoriesContainer container = identifier == null ? null : accessories.getContainer(identifier);
+        if (container == null || container.getSize() == 0 || !container.shouldRender(0)) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemStack cosmetic = container.getCosmeticAccessories().getItem(0);
+        if (!cosmetic.isEmpty() && Accessories.config().clientOptions.showCosmeticAccessories()) {
+            return cosmetic;
+        }
+        return container.getAccessories().getItem(0);
     }
 
     /**

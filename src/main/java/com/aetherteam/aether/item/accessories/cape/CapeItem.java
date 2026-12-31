@@ -10,6 +10,7 @@ import io.wispforest.accessories.api.slot.SlotTypeReference;
 import net.minecraft.resources.ResourceLocation;
 
 public class CapeItem extends AccessoryItem implements SlotIdentifierHolder {
+    private static final SlotTypeReference DEFAULT_CAPE_SLOT = new SlotTypeReference("cape");
     protected ResourceLocation CAPE_LOCATION;
 
     public CapeItem(String capeLocation, Properties properties) {
@@ -40,6 +41,6 @@ public class CapeItem extends AccessoryItem implements SlotIdentifierHolder {
     }
 
     public static SlotTypeReference getStaticIdentifier() {
-        return AetherConfig.COMMON.use_default_accessories_menu.get() ? new SlotTypeReference("cape") : AetherAccessorySlots.getCapeSlotType();
+        return AetherConfig.COMMON.use_default_accessories_menu.get() ? DEFAULT_CAPE_SLOT : AetherAccessorySlots.getCapeSlotType();
     }
 }
