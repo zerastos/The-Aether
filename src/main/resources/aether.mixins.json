@@ -8,6 +8,7 @@
   "mixins": [
     "common.AbstractArrowMixin",
     "common.ArmorStandMixin",
+    "common.BucketItemMixin",
     "common.DimensionTypeMixin",
     "common.EntityMixin",
     "common.EventHooksMixin",

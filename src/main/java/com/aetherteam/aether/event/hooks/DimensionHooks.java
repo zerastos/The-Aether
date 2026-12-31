@@ -30,10 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
@@ -41,7 +38,6 @@ import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -132,64 +128,35 @@ public class DimensionHooks {
      * @see com.aetherteam.aether.event.listeners.DimensionListener#onInteractWithPortalFrame(PlayerInteractEvent.RightClickBlock)
      */
     public static boolean createPortal(Player player, Level level, BlockPos pos, @Nullable Direction direction, ItemStack stack, InteractionHand hand) {
-        if (!level.isClientSide()) {
-            if (!ModList.get().isLoaded("immersive_portals_core") || !AetherConfig.COMMON.enable_immersive_portals_compatibility.get()) {
-                if (direction != null) {
-                    BlockPos relativePos = pos.relative(direction);
-                    if (stack.is(AetherTags.Items.AETHER_PORTAL_ACTIVATION_ITEMS)) { // Checks if the item can activate the portal.
-                        // Checks whether the dimension can have a portal created in it, and that the portal isn't disabled.
-                        if ((level.dimension() == LevelUtil.returnDimension() || level.dimension() == LevelUtil.destinationDimension())) {
-                            Optional<AetherPortalShape> optional = AetherPortalShape.findEmptyAetherPortalShape(level, relativePos, Direction.Axis.X);
-                            if (optional.isPresent()) {
-                                PacketDistributor.sendToAllPlayers(new PortalInteractPacket(player.getId(), hand == InteractionHand.MAIN_HAND));
-                                optional.get().createPortalBlocks();
-                                if (!player.isCreative()) {
-                                    if (stack.getCount() > 1) {
-                                        stack.shrink(1);
-                                        player.addItem(stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY);
-                                    } else if (stack.isDamageableItem()) {
-                                        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-                                    } else {
-                                        player.setItemInHand(hand, stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY);
-                                    }
-                                }
-                                return true;
-                            }
-                        }
-                    }
-                }
+        if (!(level instanceof ServerLevel serverLevel) || direction == null || !stack.is(AetherTags.Items.AETHER_PORTAL_ACTIVATION_ITEMS)
+                || !tryCreatePortal(serverLevel, pos.relative(direction))) {
+            return false;
+        }
+        PacketDistributor.sendToAllPlayers(new PortalInteractPacket(player.getId(), hand == InteractionHand.MAIN_HAND));
+        if (!player.isCreative()) {
+            if (stack.getCount() > 1) {
+                stack.shrink(1);
+                player.addItem(stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY);
+            } else if (stack.isDamageableItem()) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            } else {
+                player.setItemInHand(hand, stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY);
             }
         }
-        return false;
+        return true;
     }
 
     /**
-     * Detects whether water is found in a glowstone frame.
-     *
-     * @param levelAccessor The {@link Level} to create the portal in.
-     * @param pos           The {@link BlockPos} to create the portal at.
-     * @param blockState    The water {@link BlockState}.
-     * @param fluidState    The water {@link FluidState}.
-     * @return Whether the portal should be created, as a {@link Boolean}.
-     * @see com.aetherteam.aether.event.listeners.DimensionListener#onWaterExistsInsidePortalFrame(BlockEvent.NeighborNotifyEvent)
+     * Tries to open a portal at the target of a bucket or a tagged activation item.
      */
-    public static boolean detectWaterInFrame(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {
-        if (levelAccessor instanceof Level level) {
-            if (!level.isClientSide()) {
-                if (!ModList.get().isLoaded("immersive_portals_core") || !AetherConfig.COMMON.enable_immersive_portals_compatibility.get()) {
-                    if (fluidState.is(Fluids.WATER) && fluidState.createLegacyBlock().getBlock() == blockState.getBlock()) {
-                        if ((level.dimension() == LevelUtil.returnDimension() || level.dimension() == LevelUtil.destinationDimension()) && !AetherConfig.SERVER.disable_aether_portal.get()) {
-                            Optional<AetherPortalShape> optional = AetherPortalShape.findEmptyAetherPortalShape(level, pos, Direction.Axis.X);
-                            if (optional.isPresent()) {
-                                optional.get().createPortalBlocks();
-                                return true;
-                            }
-                        }
-                    }
-                }
-            }
+    public static boolean tryCreatePortal(ServerLevel level, BlockPos pos) {
+        if ((ModList.get().isLoaded("immersive_portals_core") && AetherConfig.COMMON.enable_immersive_portals_compatibility.get())
+                || (level.dimension() != LevelUtil.returnDimension() && level.dimension() != LevelUtil.destinationDimension())) {
+            return false;
         }
-        return false;
+        Optional<AetherPortalShape> shape = AetherPortalShape.findEmptyAetherPortalShape(level, pos, Direction.Axis.X);
+        shape.ifPresent(AetherPortalShape::createPortalBlocks);
+        return shape.isPresent();
     }
 
     /**

@@ -15,14 +15,12 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
-import net.minecraft.world.level.material.FluidState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.AlterGroundEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -37,7 +35,6 @@ public class DimensionListener {
     public static void listen(IEventBus bus) {
         bus.addListener(DimensionListener::onPlayerLogin);
         bus.addListener(DimensionListener::onInteractWithPortalFrame);
-        bus.addListener(DimensionListener::onWaterExistsInsidePortalFrame);
         bus.addListener(DimensionListener::onWorldTick);
         bus.addListener(DimensionListener::onEntityTravelToDimension);
         bus.addListener(DimensionListener::onPlayerChangedDimension);
@@ -67,19 +64,6 @@ public class DimensionListener {
         ItemStack itemStack = event.getItemStack();
         InteractionHand interactionHand = event.getHand();
         if (DimensionHooks.createPortal(player, level, blockPos, direction, itemStack, interactionHand)) {
-            event.setCanceled(true);
-        }
-    }
-
-    /**
-     * @see DimensionHooks#detectWaterInFrame(LevelAccessor, BlockPos, BlockState, FluidState)
-     */
-    public static void onWaterExistsInsidePortalFrame(BlockEvent.NeighborNotifyEvent event) {
-        LevelAccessor level = event.getLevel();
-        BlockPos blockPos = event.getPos();
-        BlockState blockState = level.getBlockState(blockPos);
-        FluidState fluidState = level.getFluidState(blockPos);
-        if (DimensionHooks.detectWaterInFrame(level, blockPos, blockState, fluidState)) {
             event.setCanceled(true);
         }
     }
